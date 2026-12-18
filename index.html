@@ -1,0 +1,659 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Mermaid Dress Up World</title>
+
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;font-family:Arial,sans-serif;
+ background:#eaf8ff;color:#47365e;
+}
+header{
+ background:linear-gradient(120deg,#8de5ed,#b99aff,#ffb9dc);
+ text-align:center;padding:17px 8px;
+ color:white;font-size:25px;font-weight:900;
+ text-shadow:0 2px 5px #9679bb;
+}
+.subtitle{text-align:center;font-size:13px;color:#806b9e;margin:8px}
+h3{margin:10px 0;font-size:16px}
+.app{max-width:850px;margin:auto;padding:10px}
+.stage{
+ position:relative;
+ height:510px;
+ max-height:65vh;
+ min-height:390px;
+ border-radius:28px;
+ overflow:hidden;
+ background:linear-gradient(#a9ecff,#d7f5ff 60%,#74d9e8);
+ box-shadow:0 8px 25px #9ac8d5;
+}
+.stage svg{width:100%;height:100%}
+.sparkle{
+ position:absolute;
+ color:white;font-size:23px;
+ animation:float 3s infinite ease-in-out;
+ pointer-events:none;
+ text-shadow:0 0 10px white;
+}
+.s1{left:12%;top:20%}
+.s2{right:12%;top:35%;animation-delay:1s}
+.s3{left:20%;top:65%;animation-delay:2s}
+.s4{right:20%;top:12%;animation-delay:.5s}
+@keyframes float{
+ 0%,100%{transform:translateY(0) rotate(0);opacity:.5}
+ 50%{transform:translateY(-20px) rotate(30deg);opacity:1}
+}
+.bubble{
+ position:absolute;bottom:-20px;
+ width:15px;height:15px;border-radius:50%;
+ border:2px solid #fff9;
+ animation:rise 7s infinite linear;
+}
+@keyframes rise{
+ to{transform:translateY(-550px);opacity:0}
+}
+.section{
+ background:white;border-radius:20px;
+ padding:13px;margin-top:13px;
+ box-shadow:0 3px 12px #c7dce9;
+}
+.tabs{
+ display:flex;gap:7px;overflow-x:auto;
+ padding:5px 0 10px;
+ scrollbar-width:none;
+}
+.tabs button{
+ flex:0 0 auto;
+ background:#f2eaff;color:#71518e;
+}
+.tabs button.active{
+ background:#9c73e9;color:white;
+}
+.options{
+ display:flex;gap:10px;flex-wrap:wrap;
+ justify-content:center;
+}
+.opt{
+ border:2px solid #eee;
+ border-radius:15px;background:#fff;
+ min-width:65px;min-height:68px;
+ padding:8px;
+ display:flex;flex-direction:column;
+ align-items:center;justify-content:center;
+ gap:4px;color:#66517b;
+ font-size:12px;font-weight:bold;
+}
+.opt.active{border:3px solid #a77af3;background:#f7edff}
+.opt .emoji{font-size:27px}
+button{
+ border:0;border-radius:14px;padding:11px 15px;
+ font-weight:bold;font-size:14px;
+ cursor:pointer;touch-action:manipulation;
+}
+button:active{transform:scale(.94)}
+.colors{display:flex;gap:12px;flex-wrap:wrap;justify-content:center}
+.swatch{
+ width:39px;height:39px;border-radius:50%;
+ border:3px solid white;box-shadow:0 1px 5px #aaa;
+}
+.swatch.active{outline:3px solid #9870df}
+.bottom{
+ display:flex;gap:10px;justify-content:center;
+ flex-wrap:wrap;margin:15px 0;
+}
+.bottom button{
+ background:linear-gradient(120deg,#a58af3,#eea7d4);
+ color:white;padding:14px 18px;
+}
+#message{text-align:center;color:#986eb5;font-size:13px;margin:10px}
+footer{text-align:center;padding:18px;color:#9679a9}
+</style>
+</head>
+
+<body>
+
+<header>🧜‍♀️ Mermaid Dress Up World 🐚</header>
+<div class="subtitle">Create Your Own Magical Mermaid Princess ✨</div>
+
+<main class="app">
+
+<div class="stage" id="stage">
+ <div class="sparkle s1">✦</div>
+ <div class="sparkle s2">✧</div>
+ <div class="sparkle s3">✦</div>
+ <div class="sparkle s4">✧</div>
+ <div class="bubble" style="left:15%;animation-delay:0s"></div>
+ <div class="bubble" style="left:40%;animation-delay:2s"></div>
+ <div class="bubble" style="left:75%;animation-delay:4s"></div>
+ <div class="bubble" style="left:90%;animation-delay:1s"></div>
+ <div id="character"></div>
+</div>
+
+<div class="section">
+ <h3>👸 Choose Your Princess</h3>
+ <div class="options" id="princesses"></div>
+</div>
+
+<div class="section">
+ <h3>🎀 Dress Up Studio</h3>
+ <div class="tabs" id="tabs"></div>
+ <div class="options" id="options"></div>
+</div>
+
+<div class="section">
+ <h3>🎨 Choose Your Colors</h3>
+ <div class="colors" id="colors"></div>
+</div>
+
+<div class="section">
+ <h3>🌊 Magical Background</h3>
+ <div class="options" id="backgrounds"></div>
+</div>
+
+<div class="bottom">
+ <button onclick="randomLook()">🎲 Surprise Me!</button>
+ <button onclick="resetLook()">↩ Reset</button>
+ <button onclick="saveImage()">📸 Save Princess</button>
+</div>
+
+<div id="message">✨ Make your own beautiful Mermaid Princess! ✨</div>
+</main>
+
+<footer>💖 Dream Big, Little Princess! 💖</footer>
+
+<script>
+const princessData=[
+ {name:"Aqua",skin:"#f7c7a9",hair:"#35a9c9",eye:"#397fa8"},
+ {name:"Rose",skin:"#eeb99f",hair:"#df79a9",eye:"#7654a8"},
+ {name:"Luna",skin:"#f7d6bd",hair:"#7654a8",eye:"#594c9a"},
+ {name:"Sunny",skin:"#d99b73",hair:"#e8a53f",eye:"#76512f"},
+ {name:"Pearl",skin:"#f0c6bd",hair:"#d5b8e9",eye:"#527c9b"}
+];
+
+const hairStyles=[
+ {name:"Long Waves",emoji:"💇",shape:0},
+ {name:"Princess",emoji:"👑",shape:1},
+ {name:"Curly",emoji:"🌀",shape:2},
+ {name:"Twin Tails",emoji:"🎀",shape:3}
+];
+
+const tails=[
+ {name:"Classic",emoji:"🧜",shape:0},
+ {name:"Royal",emoji:"👸",shape:1},
+ {name:"Star",emoji:"⭐",shape:2},
+ {name:"Fantasy",emoji:"🦋",shape:3}
+];
+
+const tops=[
+ {name:"Shell",emoji:"🐚",shape:0},
+ {name:"Heart",emoji:"💗",shape:1},
+ {name:"Royal",emoji:"👑",shape:2},
+ {name:"Flower",emoji:"🌸",shape:3}
+];
+
+const crowns=[
+ {name:"Golden",emoji:"👑",shape:0},
+ {name:"Flower",emoji:"🌺",shape:1},
+ {name:"Star",emoji:"⭐",shape:2},
+ {name:"Pearl",emoji:"💎",shape:3}
+];
+
+const necklaces=[
+ {name:"Pearl",emoji:"📿"},
+ {name:"Heart",emoji:"💖"},
+ {name:"Star",emoji:"⭐"},
+ {name:"Diamond",emoji:"💎"}
+];
+
+const categories={
+ Hair:hairStyles,
+ Tail:tails,
+ Top:tops,
+ Crown:crowns,
+ Necklace:necklaces
+};
+
+const palette=[
+ "#ff75b5","#ffb6d9","#b48aff","#8b6be8",
+ "#36c9d4","#56a5ff","#53d7a0","#b2d95c",
+ "#ffd15c","#ff944d","#e66c80","#ffffff",
+ "#b9b9d0","#704c9e","#327d91","#f4a7c5"
+];
+
+const bgOptions=[
+ {name:"Ocean",emoji:"🌊",value:0},
+ {name:"Pink Sea",emoji:"🌸",value:1},
+ {name:"Purple",emoji:"💜",value:2},
+ {name:"Sunset",emoji:"🌅",value:3}
+];
+
+let state={
+ princess:0,
+ Hair:0,Tail:0,Top:0,Crown:0,Necklace:0,
+ hairColor:null,tailColor:"#39c6d6",
+ topColor:"#ff8cba",crownColor:"#ffd15c",
+ necklaceColor:"#fff0a8",
+ background:0
+};
+
+let category="Hair";
+let selectedColor="#ff75b5";
+
+function getColor(key,defaultColor){
+ return state[key]||defaultColor;
+}
+
+function renderPrincesses(){
+ document.getElementById("princesses").innerHTML=
+ princessData.map((p,i)=>`
+ <button class="opt ${state.princess===i?'active':''}"
+ onclick="selectPrincess(${i})">
+ <span class="emoji">${["🧜‍♀️","👸","🧝‍♀️","🌞","🧜‍♀️"][i]}</span>
+ ${p.name}
+ </button>`).join("");
+}
+
+function selectPrincess(i){
+ state.princess=i;
+ renderAll();
+ sound(600);
+}
+
+function renderTabs(){
+ document.getElementById("tabs").innerHTML=
+ Object.keys(categories).map(k=>`
+ <button class="${category===k?'active':''}"
+ onclick="changeCategory('${k}')">${{
+ Hair:"💇 Hair",Tail:"🧜 Tail",
+ Top:"👗 Top",Crown:"👑 Crown",
+ Necklace:"💎 Necklace"
+ }[k]}</button>`).join("");
+}
+
+function changeCategory(k){
+ category=k;
+ renderTabs();
+ renderOptions();
+}
+
+function renderOptions(){
+ const list=categories[category];
+ document.getElementById("options").innerHTML=
+ list.map((item,i)=>`
+ <button class="opt ${state[category]===i?'active':''}"
+ onclick="selectOption(${i})">
+ <span class="emoji">${item.emoji}</span>
+ ${item.name}
+ </button>`).join("");
+}
+
+function selectOption(i){
+ state[category]=i;
+ renderOptions();
+ renderCharacter();
+ sound(700);
+}
+
+function renderColors(){
+ document.getElementById("colors").innerHTML=
+ palette.map(c=>`
+ <button class="swatch ${selectedColor===c?'active':''}"
+ style="background:${c}"
+ onclick="chooseColor('${c}')"></button>`).join("");
+}
+
+function chooseColor(c){
+ selectedColor=c;
+ const key={
+ Hair:"hairColor",Tail:"tailColor",Top:"topColor",
+ Crown:"crownColor",Necklace:"necklaceColor"
+ }[category];
+ state[key]=c;
+ renderColors();
+ renderCharacter();
+ sound(650);
+}
+
+function renderBackgrounds(){
+ document.getElementById("backgrounds").innerHTML=
+ bgOptions.map((b,i)=>`
+ <button class="opt ${state.background===i?'active':''}"
+ onclick="setBackground(${i})">
+ <span class="emoji">${b.emoji}</span>${b.name}
+ </button>`).join("");
+}
+
+const backgrounds=[
+ ["#8ce5f3","#d9f9ff","#53c7d7"],
+ ["#ffc1df","#fff0f8","#ec8cbd"],
+ ["#bca8f8","#eee4ff","#8975d5"],
+ ["#ffb69b","#ffe1c1","#f18a9c"]
+];
+
+function setBackground(i){
+ state.background=i;
+ const b=backgrounds[i];
+ document.getElementById("stage").style.background=
+ `linear-gradient(${b[0]},${b[1]} 60%,${b[2]})`;
+ renderBackgrounds();
+ sound(500);
+}
+
+// Mermaid illustration SVG
+function renderCharacter(){
+ const p=princessData[state.princess];
+ const hair=getColor("hairColor",p.hair);
+ const tail=state.tailColor;
+ const top=state.topColor;
+ const crown=state.crownColor;
+ const necklace=state.necklaceColor;
+
+ let hairBack=[
+  `<path d="M100 180 Q55 85 145 70 Q205 20 275 80 Q355 120 295 280 Q275 340 260 370 L135 370 Q85 310 100 180Z"/>`,
+  `<path d="M100 180 Q65 55 170 55 Q280 15 310 140 L295 300 L265 330 L125 330Z"/>`,
+  `<path d="M90 170 Q65 70 150 70 Q170 25 210 65 Q285 20 315 110 Q355 185 295 320 L100 320Z"/>`,
+  `<path d="M95 160 Q30 65 80 40 Q145 50 150 120 Q220 40 300 55 Q365 65 300 165 L285 310 L115 310Z"/>`
+ ][state.Hair];
+
+ let hairFront=[
+  `<path d="M100 160 Q105 45 200 60 Q300 45 300 155 Q260 105 225 125 Q165 85 100 160Z"/>`,
+  `<path d="M105 155 Q85 50 200 65 Q310 45 300 160 Q260 120 200 120 Q145 120 105 155Z"/>`,
+  `<path d="M100 150 Q75 55 145 65 Q170 35 200 70 Q250 30 290 75 Q325 130 300 165 Q255 100 220 120 Q155 90 100 165Z"/>`,
+  `<path d="M105 145 Q100 55 200 60 Q300 55 295 145 Q250 100 200 130 Q145 90 105 145Z"/>`
+ ][state.Hair];
+
+ let tailPath=[
+  `<path d="M145 300 Q200 330 255 300 Q255 380 295 435 Q250 455 200 425 Q150 455 105 435 Q145 380 145 300Z"/>`,
+  `<path d="M145 300 Q200 325 255 300 Q260 365 300 420 Q250 455 200 425 Q150 455 100 420 Q140 365 145 300Z"/>`,
+  `<path d="M145 300 Q200 330 255 300 Q250 375 285 410 Q260 435 225 425 Q200 470 175 425 Q130 450 105 410 Q150 375 145 300Z"/>`,
+  `<path d="M145 300 Q200 330 255 300 Q245 375 315 420 Q260 460 200 430 Q140 460 85 420 Q155 370 145 300Z"/>`
+ ][state.Tail];
+
+ let tailFin=[
+  `<path d="M200 425 Q155 405 95 440 Q140 500 200 450 Q260 500 305 440 Q245 405 200 425Z"/>`,
+  `<path d="M200 425 Q145 400 85 455 Q155 485 200 450 Q245 485 315 455 Q255 400 200 425Z"/>`,
+  `<path d="M200 430 Q140 385 90 435 Q150 455 200 450 Q250 455 310 435 Q260 385 200 430Z"/>`,
+  `<path d="M200 425 Q125 390 80 450 Q145 465 200 445 Q255 465 320 450 Q275 390 200 425Z"/>`
+ ][state.Tail];
+
+ let topPath=[
+  `<path d="M145 230 Q160 195 200 230 Q240 195 255 230 L250 285 Q225 300 200 285 Q175 300 150 285Z"/>`,
+  `<path d="M145 230 Q170 200 200 230 Q230 200 255 230 L250 285 Q225 300 200 285 Q175 300 150 285Z"/>`,
+  `<path d="M145 235 Q160 190 200 230 Q240 190 255 235 L250 285 Q225 300 200 285 Q175 300 150 285Z"/>`,
+  `<path d="M145 230 Q170 200 200 230 Q230 200 255 230 L250 285 Q225 300 200 285 Q175 300 150 285Z"/>`
+ ][state.Top];
+
+ let crownShape=[
+  `<path d="M155 105 L145 65 L175 85 L200 40 L225 85 L255 65 L245 105Z"/>`,
+  `<path d="M155 105 Q130 50 175 70 Q200 20 225 70 Q270 45 245 105Z"/>`,
+  `<path d="M155 105 L145 70 L185 80 L200 35 L215 80 L255 70 L245 105Z"/>`,
+  `<path d="M155 105 Q200 55 245 105Z"/>`
+ ][state.Crown];
+
+ let necklaceShape=[
+  `<path d="M155 290 Q200 330 245 290" fill="none" stroke="${necklace}" stroke-width="7"/>`,
+  `<path d="M155 290 Q200 330 245 290" fill="none" stroke="${necklace}" stroke-width="7"/>`,
+  `<path d="M155 290 Q200 330 245 290" fill="none" stroke="${necklace}" stroke-width="7"/>`,
+  `<path d="M155 290 Q200 330 245 290" fill="none" stroke="${necklace}" stroke-width="7"/>`
+ ][state.Necklace];
+
+ let svg=`
+ <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 510">
+ <defs>
+  <linearGradient id="tailGrad" x1="0" y1="0" x2="1" y2="1">
+   <stop offset="0%" stop-color="${tail}"/>
+   <stop offset="55%" stop-color="${tail}"/>
+   <stop offset="100%" stop-color="#ffffff" stop-opacity=".35"/>
+  </linearGradient>
+  <linearGradient id="hairGrad" x1="0" y1="0" x2="1" y2="1">
+   <stop offset="0%" stop-color="#ffffff" stop-opacity=".45"/>
+   <stop offset="45%" stop-color="${hair}"/>
+   <stop offset="100%" stop-color="#65427f"/>
+  </linearGradient>
+  <linearGradient id="skinGrad">
+   <stop offset="0%" stop-color="#ffffff" stop-opacity=".3"/>
+   <stop offset="100%" stop-color="${p.skin}"/>
+  </linearGradient>
+  <filter id="shadow">
+   <feGaussianBlur stdDeviation="5"/>
+  </filter>
+ </defs>
+
+ <!-- Floor shadow -->
+ <ellipse cx="200" cy="475" rx="115" ry="13"
+ fill="#498ca9" opacity=".22" filter="url(#shadow)"/>
+
+ <!-- Tail -->
+ <g stroke="#634e91" stroke-width="2.5" stroke-linejoin="round">
+  <g fill="url(#tailGrad)">
+   ${tailPath}
+   ${tailFin}
+  </g>
+ </g>
+
+ <!-- Tail decoration -->
+ <g fill="none" stroke="#ffffff" stroke-opacity=".65" stroke-width="2">
+  <path d="M155 330 Q200 355 245 330"/>
+  <path d="M150 355 Q200 380 250 355"/>
+  <path d="M140 380 Q200 405 260 380"/>
+  <path d="M120 425 Q160 415 185 440"/>
+  <path d="M215 440 Q250 415 280 425"/>
+ </g>
+
+ <!-- Arms -->
+ <g fill="url(#skinGrad)" stroke="#a66d6c" stroke-width="2">
+  <path d="M150 220 Q125 220 115 255 L90 320 Q85 340 100 345 Q115 345 120 325 L165 270Z"/>
+  <path d="M250 220 Q275 220 285 255 L310 320 Q315 340 300 345 Q285 345 280 325 L235 270Z"/>
+ </g>
+
+ <!-- Body -->
+ <path d="M150 205 Q200 190 250 205 L255 300 Q200 320 145 300Z"
+ fill="url(#skinGrad)" stroke="#a66d6c" stroke-width="2"/>
+
+ <!-- Neck -->
+ <path d="M183 185 L217 185 L218 225 L182 225Z"
+ fill="${p.skin}"/>
+
+ <!-- Top -->
+ <g fill="${top}" stroke="#b06b9a" stroke-width="2.5">
+ ${topPath}
+ </g>
+ <path d="M155 235 Q170 225 190 242 M245 235 Q230 225 210 242"
+ stroke="#fff" stroke-width="3" fill="none" opacity=".7"/>
+
+ <!-- Necklace -->
+ ${necklaceShape}
+ <path d="M200 310 L190 320 L200 335 L210 320Z"
+ fill="${necklace}" stroke="#b18a8d" stroke-width="1.5"/>
+
+ <!-- Hair behind -->
+ <g fill="url(#hairGrad)" stroke="#76517f" stroke-width="2.5">
+ ${hairBack}
+ </g>
+
+ <!-- Face -->
+ <ellipse cx="200" cy="150" rx="70" ry="80"
+ fill="url(#skinGrad)" stroke="#bb857e" stroke-width="2"/>
+
+ <!-- Ears -->
+ <ellipse cx="130" cy="160" rx="12" ry="19" fill="${p.skin}"/>
+ <ellipse cx="270" cy="160" rx="12" ry="19" fill="${p.skin}"/>
+
+ <!-- Hair front -->
+ <g fill="url(#hairGrad)" stroke="#76517f" stroke-width="2">
+ ${hairFront}
+ </g>
+
+ <!-- Eyes -->
+ <g>
+  <ellipse cx="172" cy="165" rx="12" ry="16" fill="white"/>
+  <ellipse cx="228" cy="165" rx="12" ry="16" fill="white"/>
+  <ellipse cx="173" cy="166" rx="8" ry="11" fill="${p.eye}"/>
+  <ellipse cx="227" cy="166" rx="8" ry="11" fill="${p.eye}"/>
+  <ellipse cx="175" cy="164" rx="3" ry="4" fill="white"/>
+  <ellipse cx="229" cy="164" rx="3" ry="4" fill="white"/>
+  <path d="M158 150 Q172 140 186 151 M214 151 Q228 140 242 150"
+  fill="none" stroke="#60415a" stroke-width="3" stroke-linecap="round"/>
+ </g>
+
+ <!-- Nose and smile -->
+ <path d="M196 180 Q200 185 204 180"
+ fill="none" stroke="#c98780" stroke-width="2"/>
+ <path d="M183 195 Q200 212 217 195"
+ fill="none" stroke="#bc587b" stroke-width="3" stroke-linecap="round"/>
+
+ <!-- Blush -->
+ <ellipse cx="150" cy="185" rx="14" ry="7" fill="#ff8ea9" opacity=".4"/>
+ <ellipse cx="250" cy="185" rx="14" ry="7" fill="#ff8ea9" opacity=".4"/>
+
+ <!-- Crown -->
+ <g fill="${crown}" stroke="#a57c43" stroke-width="2.5">
+ ${crownShape}
+ <path d="M155 105 L245 105 L240 120 L160 120Z"/>
+ </g>
+ <g fill="#ff6baf">
+  <circle cx="200" cy="80" r="6"/>
+  <circle cx="160" cy="95" r="4"/>
+  <circle cx="240" cy="95" r="4"/>
+ </g>
+
+ <!-- Hair shine -->
+ <path d="M115 125 Q130 80 160 78 M265 115 Q260 85 245 78"
+ fill="none" stroke="#fff" stroke-width="5" opacity=".35" stroke-linecap="round"/>
+
+ <!-- Fin details -->
+ <g fill="#fff" opacity=".5">
+ <circle cx="200" cy="450" r="4"/>
+ <circle cx="150" cy="435" r="3"/>
+ <circle cx="250" cy="435" r="3"/>
+ </g>
+
+ <!-- Earrings -->
+ <g fill="${necklace}" stroke="#b18a8d" stroke-width="1">
+ <circle cx="128" cy="180" r="5"/>
+ <circle cx="272" cy="180" r="5"/>
+ </g>
+
+ </svg>`;
+
+ document.getElementById("character").innerHTML=svg;
+}
+
+function renderAll(){
+ renderPrincesses();
+ renderTabs();
+ renderOptions();
+ renderColors();
+ renderBackgrounds();
+ renderCharacter();
+}
+
+function randomLook(){
+ state.princess=Math.floor(Math.random()*5);
+ Object.keys(categories).forEach(k=>{
+  state[k]=Math.floor(Math.random()*categories[k].length);
+ });
+ state.hairColor=palette[Math.floor(Math.random()*palette.length)];
+ state.tailColor=palette[Math.floor(Math.random()*palette.length)];
+ state.topColor=palette[Math.floor(Math.random()*palette.length)];
+ state.crownColor="#ffd15c";
+ state.background=Math.floor(Math.random()*4);
+ renderAll();
+ setStageBackground();
+ document.getElementById("message").textContent=
+ "✨ Your magical Princess is ready!";
+ sound(850);
+}
+
+function setStageBackground(){
+ const b=backgrounds[state.background];
+ document.getElementById("stage").style.background=
+ `linear-gradient(${b[0]},${b[1]} 60%,${b[2]})`;
+}
+
+function resetLook(){
+ state={
+ princess:0,Hair:0,Tail:0,Top:0,Crown:0,Necklace:0,
+ hairColor:null,tailColor:"#39c6d6",
+ topColor:"#ff8cba",crownColor:"#ffd15c",
+ necklaceColor:"#fff0a8",background:0
+ };
+ category="Hair";
+ renderAll();
+ setStageBackground();
+ document.getElementById("message").textContent=
+ "💖 Fresh new Mermaid Princess!";
+}
+
+function saveImage(){
+ const svg=document.querySelector("#character svg");
+ const clone=svg.cloneNode(true);
+ clone.setAttribute("xmlns","http://www.w3.org/2000/svg");
+ const xml=new XMLSerializer().serializeToString(clone);
+ const blob=new Blob([xml],{type:"image/svg+xml;charset=utf-8"});
+ const url=URL.createObjectURL(blob);
+ const img=new Image();
+
+ img.onload=()=>{
+  const canvas=document.createElement("canvas");
+  canvas.width=1000;canvas.height=1275;
+  const ctx=canvas.getContext("2d");
+
+  const bg=backgrounds[state.background];
+  const gradient=ctx.createLinearGradient(0,0,0,1275);
+  gradient.addColorStop(0,bg[0]);
+  gradient.addColorStop(.65,bg[1]);
+  gradient.addColorStop(1,bg[2]);
+  ctx.fillStyle=gradient;
+  ctx.fillRect(0,0,1000,1275);
+
+  ctx.drawImage(img,0,0,1000,1275);
+
+  ctx.fillStyle="white";
+  ctx.font="bold 45px Arial";
+  ctx.textAlign="center";
+  ctx.fillText("My Mermaid Princess",500,1230);
+
+  URL.revokeObjectURL(url);
+
+  const a=document.createElement("a");
+  a.download="My-Mermaid-Princess.png";
+  a.href=canvas.toDataURL("image/png");
+  a.click();
+
+  document.getElementById("message").textContent=
+  "💖 Your Princess picture is saved!";
+ };
+ img.onerror=()=>{
+  URL.revokeObjectURL(url);
+  document.getElementById("message").textContent=
+  "Please try saving again.";
+ };
+ img.src=url;
+}
+
+let audioContext;
+function sound(freq=650){
+ try{
+  audioContext=audioContext||new(window.AudioContext||window.webkitAudioContext)();
+  if(audioContext.state==="suspended")audioContext.resume();
+  const o=audioContext.createOscillator();
+  const g=audioContext.createGain();
+  o.type="sine";
+  o.frequency.value=freq;
+  g.gain.setValueAtTime(.06,audioContext.currentTime);
+  g.gain.exponentialRampToValueAtTime(.001,audioContext.currentTime+.18);
+  o.connect(g);g.connect(audioContext.destination);
+  o.start();o.stop(audioContext.currentTime+.18);
+ }catch(e){}
+}
+
+renderAll();
+setStageBackground();
+</script>
+</body>
+</html>
